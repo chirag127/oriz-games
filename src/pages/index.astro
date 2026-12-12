@@ -6,7 +6,7 @@ import PlayStudio from '../components/PlayStudio.tsx'
 <Base>
   <PlayStudio client:load />
 
-  <section class="about">
+  <section id="about" class="about oriz-reading">
     <h2>What is oriz Story Dice?</h2>
     <p>
       A free creative-writing idea generator. Roll <strong>story dice</strong> to fuse a character, setting and
@@ -19,21 +19,8 @@ import PlayStudio from '../components/PlayStudio.tsx'
 </Base>
 
 <style>
-  .about {
-    max-width: 42rem;
-    margin: var(--oz-space-8) auto 0;
-    text-align: center;
-    color: var(--oz-muted);
-    font-size: 0.95rem;
-    line-height: 1.65;
-  }
-  .about h2 {
-    font-size: 1.15rem;
-    color: var(--ivory);
-    margin: 0 0 var(--oz-space-3);
-  }
-  .about strong {
-    color: var(--brass-hi);
-    font-weight: 600;
-  }
+  .about { margin-top: 2rem; max-width: 60rem; scroll-margin-top: 1rem; }
+  .about h2 { font-size: 1.5rem; font-weight: 600; margin: 0 0 0.75rem; }
+  .about p { color: var(--muted-foreground); }
 </style>
+

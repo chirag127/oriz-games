@@ -127,7 +127,7 @@ export default function PlayStudio() {
   const modeMeta = useMemo(() => MODES.find((x) => x.id === mode)!, [mode])
 
   return (
-    <section className={styles.studio} aria-label="Creative play studio">
+    <section id="play" className={styles.studio} aria-label="Creative play studio">
       <header className={styles.hero}>
         <p className={styles.kicker}>creative play · no signup</p>
         <h1 className={styles.title}>Roll a story into being.</h1>
@@ -244,7 +244,7 @@ export default function PlayStudio() {
       </div>
 
       {/* Prompt-pack generator */}
-      <div className={styles.packBox}>
+      <div id="pack" className={styles.packBox}>
         <h2 className={styles.packTitle}>Fresh prompt pack</h2>
         <p className={styles.packSub}>Generate five brand-new prompts on any theme (AI, optional).</p>
         <PackForm status={pack.status} onGenerate={makePack} />
