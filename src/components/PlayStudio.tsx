@@ -1,4 +1,12 @@
+import { Alert, AlertDescription } from '@chirag127/oriz-shell/ui/alert'
+import { Badge } from '@chirag127/oriz-shell/ui/badge'
+import { Button } from '@chirag127/oriz-shell/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card'
+import { Input } from '@chirag127/oriz-shell/ui/input'
+import { Label } from '@chirag127/oriz-shell/ui/label'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@chirag127/oriz-shell/ui/tabs'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { STORY_DICE } from '../lib/data'
 import {
   type Mode,
   type Roll,
@@ -8,7 +16,6 @@ import {
   roll as doRoll,
   rollToText,
 } from '../lib/roll'
-import { STORY_DICE } from '../lib/data'
 import styles from './PlayStudio.module.css'
 
 const MODES: { id: Mode; label: string; blurb: string }[] = [
@@ -124,158 +131,224 @@ export default function PlayStudio() {
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
-  const modeMeta = useMemo(() => MODES.find((x) => x.id === mode)!, [mode])
+  const modeMeta = useMemo(() => MODES.find((x) => x.id === mode) ?? MODES[0], [mode])
 
   return (
-    <section id="play" className={styles.studio} aria-label="Creative play studio">
-      <header className={styles.hero}>
-        <p className={styles.kicker}>creative play · no signup</p>
-        <h1 className={styles.title}>Roll a story into being.</h1>
-        <p className={styles.sub}>
+    <section id="play" className="grid gap-7" aria-label="Creative play studio">
+      <header className="pt-2">
+        <Badge variant="secondary" className="mb-2 uppercase tracking-widest">
+          creative play · no signup
+        </Badge>
+        <h1 className="m-0 mb-2 text-3xl font-bold tracking-tight sm:text-4xl">Roll a story into being.</h1>
+        <p className="m-0 max-w-3xl text-lg text-muted-foreground">
           Story dice, prompt rollers, would-you-rather and this-or-that — spun in your browser, expandable by AI,
           shareable by link.
         </p>
       </header>
 
-      <div className={styles.modes} role="tablist" aria-label="Play modes">
-        {MODES.map((m) => (
-          <button
-            key={m.id}
-            role="tab"
-            aria-selected={mode === m.id}
-            className={`${styles.modeBtn} ${mode === m.id ? styles.modeActive : ''}`}
-            onClick={() => switchMode(m.id)}
-          >
-            <span className={styles.modeLabel}>{m.label}</span>
-            <span className={styles.modeBlurb}>{m.blurb}</span>
-          </button>
-        ))}
-      </div>
+      <Tabs value={mode} onValueChange={(v) => switchMode(v as Mode)}>
+        <TabsList
+          aria-label="Play modes"
+          className="grid h-auto w-full grid-cols-1 gap-3 bg-transparent p-0 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {MODES.map((m) => (
+            <TabsTrigger
+              key={m.id}
+              value={m.id}
+              className="h-auto flex-col items-start gap-0.5 whitespace-normal rounded-lg border border-border bg-card p-4 text-left text-card-foreground data-[state=active]:border-primary data-[state=active]:bg-muted data-[state=active]:ring-1 data-[state=active]:ring-primary"
+            >
+              <span className="text-base font-semibold">{m.label}</span>
+              <span className="text-sm font-normal text-muted-foreground">{m.blurb}</span>
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-      <div className={styles.table}>
-        {mode === 'dice' && (
-          <div className={styles.diceControls}>
-            <label htmlFor="dc" className={styles.dcLabel}>
-              Dice: <strong>{dieCount}</strong>
-            </label>
-            <input
-              id="dc"
-              type="range"
-              min={1}
-              max={STORY_DICE.length}
-              value={dieCount}
-              onChange={(e) => setDieCount(clampDice(+e.target.value))}
-              className={styles.range}
-            />
-            <span className={styles.dcHint}>{STORY_DICE.slice(0, dieCount).map((d) => d.name).join(' · ')}</span>
-          </div>
-        )}
-
-        <div className={styles.stage} aria-live="polite">
-          {!current && !rolling && (
-            <p className={styles.empty}>Nothing rolled yet. Hit <strong>Roll</strong> to begin — {modeMeta.blurb.toLowerCase()}.</p>
-          )}
-
-          {mode === 'dice' && (rolling || current?.mode === 'dice') && (
-            <div className={styles.diceGrid}>
-              {(rolling ? STORY_DICE.slice(0, dieCount) : []).map((d, i) => (
-                <Die key={`t${i}`} glyph="⚄" label={d.name} rolling />
-              ))}
-              {!rolling &&
-                current?.mode === 'dice' &&
-                current.faces.map((f, i) => (
-                  <Die key={f.id + i} glyph={f.glyph} label={STORY_DICE[i]?.name ?? ''} caption={f.label} />
-                ))}
-            </div>
-          )}
-
-          {mode !== 'dice' && !rolling && current && (
-            <div className={styles.cardOut}>
-              {current.mode === 'prompt' && <p className={styles.promptText}>{current.text}</p>}
-              {(current.mode === 'wyr' || current.mode === 'tot') && (
-                <div className={styles.versus}>
-                  <span className={styles.side}>{current.a}</span>
-                  <span className={styles.vs}>or</span>
-                  <span className={styles.side}>{current.b}</span>
+        <TabsContent value={mode} className="mt-4">
+          <Card className="p-0">
+            <CardContent className="p-6">
+              {mode === 'dice' && (
+                <div className="mb-3 flex flex-wrap items-center gap-3">
+                  <Label htmlFor="dc" className="text-sm font-medium">
+                    Dice: <strong>{dieCount}</strong>
+                  </Label>
+                  <Input
+                    id="dc"
+                    type="range"
+                    min={1}
+                    max={STORY_DICE.length}
+                    value={dieCount}
+                    onChange={(e) => setDieCount(clampDice(+e.target.value))}
+                    className="h-auto min-w-32 flex-1 basis-48 cursor-pointer border-0 bg-transparent p-0 shadow-none accent-primary focus-visible:ring-0"
+                  />
+                  <span className="basis-full text-sm text-muted-foreground">
+                    {STORY_DICE.slice(0, dieCount)
+                      .map((d) => d.name)
+                      .join(' · ')}
+                  </span>
                 </div>
               )}
-            </div>
-          )}
 
-          {mode !== 'dice' && rolling && <p className={styles.tumbling}>shuffling…</p>}
-        </div>
+              <div className="grid min-h-48 place-items-center" aria-live="polite">
+                {!current && !rolling && (
+                  <p className="max-w-md text-center text-muted-foreground">
+                    Nothing rolled yet. Hit <strong>Roll</strong> to begin — {modeMeta.blurb.toLowerCase()}.
+                  </p>
+                )}
 
-        <div className={styles.actions}>
-          <button className={styles.rollBtn} onClick={() => rollNow()} disabled={rolling}>
-            {rolling ? 'Rolling…' : current ? 'Roll again' : 'Roll'}
-          </button>
-          {current && (
-            <>
-              <button className={styles.ghost} onClick={() => copy('text')}>
-                {copied === 'text' ? 'Copied!' : 'Copy text'}
-              </button>
-              <button className={styles.ghost} onClick={() => copy('link')}>
-                {copied === 'link' ? 'Link copied!' : 'Share link'}
-              </button>
-              <button className={styles.aiBtn} onClick={expand} disabled={ai.status === 'thinking'}>
-                {ai.status === 'thinking' ? 'Thinking…' : '✦ Expand with AI'}
-              </button>
-            </>
-          )}
-        </div>
+                {mode === 'dice' && (rolling || current?.mode === 'dice') && (
+                  <div className={`${styles.dicePerspective} grid w-full grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-4`}>
+                    {(rolling ? STORY_DICE.slice(0, dieCount) : []).map((d, i) => (
+                      <Die key={`t${i}`} glyph="⚄" label={d.name} rolling />
+                    ))}
+                    {!rolling &&
+                      current?.mode === 'dice' &&
+                      current.faces.map((f, i) => (
+                        <Die key={f.id + i} glyph={f.glyph} label={STORY_DICE[i]?.name ?? ''} caption={f.label} />
+                      ))}
+                  </div>
+                )}
 
-        {ai.status === 'thinking' && (
-          <p className={styles.aiNote} role="status">
-            <span className={styles.spinner} aria-hidden="true" /> Weaving a story seed… (AI is optional polish — your
-            roll already stands on its own.)
-          </p>
-        )}
-        {ai.status === 'done' && (
-          <blockquote className={styles.aiOut}>
-            {ai.text}
-            <span className={styles.aiTag}>story seed · AI</span>
-          </blockquote>
-        )}
-        {ai.status === 'error' && (
-          <p className={styles.aiErr} role="alert">
-            AI providers all busy right now ({ai.msg}). Your roll still works — try Expand again in a moment.
-          </p>
-        )}
-      </div>
+                {mode !== 'dice' && !rolling && current && (
+                  <div className={`${styles.cardOut} grid w-full place-items-center`}>
+                    {current.mode === 'prompt' && (
+                      <p className="max-w-xl text-center text-xl font-semibold leading-snug sm:text-3xl">
+                        {current.text}
+                      </p>
+                    )}
+                    {(current.mode === 'wyr' || current.mode === 'tot') && (
+                      <div className="grid w-full place-items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
+                        <Card size="sm" className="w-full bg-background p-0">
+                          <CardContent className="p-4 text-center text-lg font-semibold sm:text-2xl">
+                            {current.a}
+                          </CardContent>
+                        </Card>
+                        <Badge variant="secondary" className="uppercase tracking-widest">
+                          or
+                        </Badge>
+                        <Card size="sm" className="w-full bg-background p-0">
+                          <CardContent className="p-4 text-center text-lg font-semibold sm:text-2xl">
+                            {current.b}
+                          </CardContent>
+                        </Card>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {mode !== 'dice' && rolling && (
+                  <p className="text-xl tracking-wider text-muted-foreground">shuffling…</p>
+                )}
+              </div>
+
+              <div className="mt-4 flex flex-wrap justify-center gap-3">
+                <Button
+                  size="lg"
+                  className="rounded-full px-8 text-base font-semibold"
+                  onClick={() => rollNow()}
+                  disabled={rolling}
+                >
+                  {rolling ? 'Rolling…' : current ? 'Roll again' : 'Roll'}
+                </Button>
+                {current && (
+                  <>
+                    <Button variant="outline" className="rounded-full px-4" onClick={() => copy('text')}>
+                      {copied === 'text' ? 'Copied!' : 'Copy text'}
+                    </Button>
+                    <Button variant="outline" className="rounded-full px-4" onClick={() => copy('link')}>
+                      {copied === 'link' ? 'Link copied!' : 'Share link'}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      className="rounded-full px-4 font-semibold"
+                      onClick={expand}
+                      disabled={ai.status === 'thinking'}
+                    >
+                      {ai.status === 'thinking' ? 'Thinking…' : '✦ Expand with AI'}
+                    </Button>
+                  </>
+                )}
+              </div>
+
+              {ai.status === 'thinking' && (
+                <Alert role="status" className="mt-4">
+                  <AlertDescription className="flex items-center justify-center gap-2">
+                    <span className={styles.spinner} aria-hidden="true" />
+                    Weaving a story seed… (AI is optional polish — your roll already stands on its own.)
+                  </AlertDescription>
+                </Alert>
+              )}
+              {ai.status === 'done' && (
+                <Card className="mt-4 border-l-4 border-l-primary bg-muted p-0">
+                  <CardContent className="p-5">
+                    <blockquote className="m-0 text-lg leading-relaxed">{ai.text}</blockquote>
+                    <div>
+                      <Badge variant="outline" className="uppercase tracking-widest">
+                        story seed · AI
+                      </Badge>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+              {ai.status === 'error' && (
+                <Alert variant="destructive" className="mt-4">
+                  <AlertDescription className="text-center">
+                    AI providers all busy right now ({ai.msg}). Your roll still works — try Expand again in a moment.
+                  </AlertDescription>
+                </Alert>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       {/* Prompt-pack generator */}
-      <div id="pack" className={styles.packBox}>
-        <h2 className={styles.packTitle}>Fresh prompt pack</h2>
-        <p className={styles.packSub}>Generate five brand-new prompts on any theme (AI, optional).</p>
-        <PackForm status={pack.status} onGenerate={makePack} />
-        {pack.status === 'thinking' && (
-          <p className={styles.aiNote} role="status">
-            <span className={styles.spinner} aria-hidden="true" /> Brewing five prompts{pack.theme ? ` on “${pack.theme}”` : ''}…
-          </p>
-        )}
-        {pack.status === 'done' && pack.items.length > 0 && (
-          <ol className={styles.packList}>
-            {pack.items.map((p, i) => (
-              <li key={i}>{p}</li>
-            ))}
-          </ol>
-        )}
-        {pack.status === 'error' && (
-          <p className={styles.aiErr} role="alert">
-            Couldn’t reach AI ({pack.msg}). Try again shortly.
-          </p>
-        )}
-      </div>
+      <Card id="pack" className="scroll-mt-4">
+        <CardHeader>
+          <CardTitle className="text-xl font-semibold">Fresh prompt pack</CardTitle>
+          <CardDescription>Generate five brand-new prompts on any theme (AI, optional).</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <PackForm status={pack.status} onGenerate={makePack} />
+          {pack.status === 'thinking' && (
+            <Alert role="status">
+              <AlertDescription className="flex items-center justify-center gap-2">
+                <span className={styles.spinner} aria-hidden="true" />
+                Brewing five prompts{pack.theme ? ` on “${pack.theme}”` : ''}…
+              </AlertDescription>
+            </Alert>
+          )}
+          {pack.status === 'done' && pack.items.length > 0 && (
+            <ol className="m-0 grid list-decimal gap-2 pl-5">
+              {pack.items.map((p, i) => (
+                <li key={i}>{p}</li>
+              ))}
+            </ol>
+          )}
+          {pack.status === 'error' && (
+            <Alert variant="destructive">
+              <AlertDescription className="text-center">
+                Couldn’t reach AI ({pack.msg}). Try again shortly.
+              </AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
 
       {history.length > 0 && (
-        <div className={styles.historyBox}>
-          <h2 className={styles.packTitle}>Recent rolls</h2>
-          <ul className={styles.history}>
-            {history.map((h, i) => (
-              <li key={i}>{rollToText(h)}</li>
-            ))}
-          </ul>
-        </div>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-xl font-semibold">Recent rolls</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="m-0 grid list-none divide-y divide-dashed divide-border p-0">
+              {history.map((h, i) => (
+                <li key={i} className="px-1 py-2 text-sm text-muted-foreground">
+                  {rollToText(h)}
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
       )}
     </section>
   )
@@ -293,13 +366,18 @@ function Die({
   rolling?: boolean
 }) {
   return (
-    <figure className={`${styles.die} ${rolling ? styles.dieRolling : styles.dieSettled}`}>
-      <span className={styles.dieCat}>{label}</span>
-      <span className={styles.dieGlyph} aria-hidden="true">
-        {glyph}
-      </span>
-      {caption && <figcaption className={styles.dieCaption}>{caption}</figcaption>}
-    </figure>
+    <Card
+      size="sm"
+      className={`${styles.die3d} ${rolling ? styles.dieRolling : styles.dieSettled} aspect-square bg-background p-0`}
+    >
+      <CardContent className="grid h-full grid-rows-[auto_1fr_auto] place-items-center gap-0.5 p-2">
+        <span className="text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground">{label}</span>
+        <span className="text-4xl leading-none" aria-hidden="true">
+          {glyph}
+        </span>
+        {caption && <span className="text-center text-xs font-semibold">{caption}</span>}
+      </CardContent>
+    </Card>
   )
 }
 
@@ -313,22 +391,27 @@ function PackForm({
   const [theme, setTheme] = useState('')
   return (
     <form
-      className={styles.packForm}
+      className="flex flex-wrap gap-3"
       onSubmit={(e) => {
         e.preventDefault()
         onGenerate(theme)
       }}
     >
-      <input
-        className={styles.packInput}
+      <Input
+        className="h-11 flex-1 basis-64"
         placeholder="Theme (optional): heist, grief, first contact…"
         value={theme}
         onChange={(e) => setTheme(e.target.value)}
         aria-label="Prompt pack theme"
       />
-      <button className={styles.aiBtn} type="submit" disabled={status === 'thinking'}>
+      <Button
+        type="submit"
+        variant="secondary"
+        className="h-11 rounded-full px-5 font-semibold"
+        disabled={status === 'thinking'}
+      >
         {status === 'thinking' ? 'Brewing…' : 'Generate 5'}
-      </button>
+      </Button>
     </form>
   )
 }
