@@ -198,11 +198,13 @@ export default function PlayStudio() {
                 {mode === 'dice' && (rolling || current?.mode === 'dice') && (
                   <div className={`${styles.dicePerspective} grid w-full grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-4`}>
                     {(rolling ? STORY_DICE.slice(0, dieCount) : []).map((d, i) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: positional list, items have no stable id
                       <Die key={`t${i}`} glyph="⚄" label={d.name} rolling />
                     ))}
                     {!rolling &&
                       current?.mode === 'dice' &&
                       current.faces.map((f, i) => (
+                        // biome-ignore lint/suspicious/noArrayIndexKey: positional list, items have no stable id
                         <Die key={f.id + i} glyph={f.glyph} label={STORY_DICE[i]?.name ?? ''} caption={f.label} />
                       ))}
                   </div>
@@ -320,6 +322,7 @@ export default function PlayStudio() {
           {pack.status === 'done' && pack.items.length > 0 && (
             <ol className="m-0 grid list-decimal gap-2 pl-5">
               {pack.items.map((p, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: positional list, items have no stable id
                 <li key={i}>{p}</li>
               ))}
             </ol>
@@ -342,6 +345,7 @@ export default function PlayStudio() {
           <CardContent>
             <ul className="m-0 grid list-none divide-y divide-dashed divide-border p-0">
               {history.map((h, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: positional list, items have no stable id
                 <li key={i} className="px-1 py-2 text-sm text-muted-foreground">
                   {rollToText(h)}
                 </li>
