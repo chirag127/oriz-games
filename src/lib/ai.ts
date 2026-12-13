@@ -1,6 +1,20 @@
-import { complete } from '@chirag127/oz-ai'
+import { type AiClient, createAiClient } from '@chirag127/oz-ai'
 import type { Roll } from './roll'
 import { rollToText } from './roll'
+
+let client: AiClient | undefined
+
+/** One answer from the free AI chain. Throws if every provider fails. */
+async function complete(prompt: string, system: string, signal?: AbortSignal): Promise<string> {
+  client ??= createAiClient()
+  return client.chat({
+    messages: [
+      { role: 'system', content: system },
+      { role: 'user', content: prompt },
+    ],
+    signal,
+  }).text
+}
 
 const SEED_SYSTEM =
   'You are a concise, vivid story-seed writer. Given creative-play ingredients, write a single evocative paragraph (60-110 words) that fuses them into one story opening. No preamble, no headings, no lists. Present tense, one paragraph only.'
@@ -17,7 +31,7 @@ export async function expandRoll(r: Roll, signal?: AbortSignal): Promise<string>
       : r.mode === 'tot'
         ? `Write a story opening sparked by this contrast: ${ingredients}`
         : `Fuse these ingredients into one story opening: ${ingredients}`
-  const text = await complete(framing, { system: SEED_SYSTEM, signal })
+  const text = await complete(framing, SEED_SYSTEM, signal)
   return text.trim()
 }
 
@@ -25,7 +39,7 @@ export async function expandRoll(r: Roll, signal?: AbortSignal): Promise<string>
 export async function generatePack(theme: string, signal?: AbortSignal): Promise<string[]> {
   const t = theme.trim()
   const ask = t ? `Theme: ${t}. Write 5 prompts.` : 'Write 5 wildly varied prompts.'
-  const text = await complete(ask, { system: PACK_SYSTEM, signal })
+  const text = await complete(ask, PACK_SYSTEM, signal)
   return text
     .split('\n')
     .map((l) => l.replace(/^\s*[-*\d.)\s]+/, '').trim())

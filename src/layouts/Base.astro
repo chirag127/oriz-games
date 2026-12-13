@@ -9,11 +9,12 @@ interface Props {
   title?: string
   description?: string
 }
+const BASE = import.meta.env.BASE_URL
 const {
   title = 'Story Dice — free story-idea generator, writing prompts, no signup',
   description = 'Free story dice + writing-prompt generator: roll characters, settings & objects, spin one-line prompts, would-you-rather and this-or-that. AI-expandable, 100% in your browser, no upload, no signup.',
 } = Astro.props
-const ogImage = new URL('/screenshots/desktop.png', Astro.site).toString()
+const ogImage = new URL(BASE + 'screenshots/desktop.png', Astro.site).toString()
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -36,9 +37,9 @@ const jsonLd = [
   },
 ]
 const nav = [
-  { label: 'Play', href: '/#play' },
-  { label: 'Prompt pack', href: '/#pack' },
-  { label: 'About', href: '/#about' },
+  { label: 'Play', href: BASE + '#play' },
+  { label: 'Prompt pack', href: BASE + '#pack' },
+  { label: 'About', href: BASE + '#about' },
 ]
 ---
 <Base title={title} description={description} siteName="Oriz Play" siteUrl="https://play.oriz.in" jsonLd={jsonLd}>
@@ -48,13 +49,13 @@ const nav = [
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta property="og:image" content={ogImage} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
-    <script is:inline src="/registerSW.js"></script>
+    <link rel="icon" href={BASE + 'favicon.svg'} type="image/svg+xml" />
+    <link rel="manifest" href={BASE + 'manifest.webmanifest'} />
+    <link rel="apple-touch-icon" href={BASE + 'icons/icon-192.png'} />
+    <link rel="sitemap" href={BASE + 'sitemap-index.xml'} />
+    <script is:inline src={BASE + 'registerSW.js'}></script>
   </Fragment>
-  <Header slot="header" name="Oriz Play" homeHref="/" badge="PLAY" section="Play" nav={nav} />
+  <Header slot="header" name="Oriz Play" homeHref={BASE} badge="PLAY" section="Play" nav={nav} />
   <Sidebar slot="sidebar" items={nav} label="Play sections" />
   <slot />
   <Footer
